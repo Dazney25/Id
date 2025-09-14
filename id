@@ -1,0 +1,85 @@
+<!doctype html>
+
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Dazney.id — Personal Branding</title>
+  <meta name="description" content="Dazney.id — Personal Branding. Profil, feed, dan efek galaksi 3D." />
+  <script src="https://unpkg.com/three@0.158.0/build/three.min.js"></script>
+  <style>
+    body{margin:0;font-family:sans-serif;background:#000;color:#fff;overflow:hidden}
+    #bg-canvas{position:fixed;inset:0;z-index:0}
+    .app{position:relative;z-index:2;padding:20px}
+    .card{background:rgba(255,255,255,0.05);padding:20px;border-radius:12px;backdrop-filter:blur(6px);max-width:400px}
+    h1{margin:0}
+    p{margin:6px 0}
+  </style>
+</head>
+<body>
+  <canvas id="bg-canvas"></canvas>  <main class="app">
+    <section class="card">
+      <h1>Dazney</h1>
+      <p><strong>Nama:</strong> Dazney</p>
+      <p><strong>Alamat:</strong> Kabang City 3D</p>
+      <p><strong>Tentang Saya:</strong> Personal branding • Kreator • Developer</p>
+    </section>
+  </main>  <script>
+    // Three.js Galaxy scene
+    const canvas = document.getElementById('bg-canvas');
+    const renderer = new THREE.WebGLRenderer({canvas, antialias:true});
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x000000);
+    const camera = new THREE.PerspectiveCamera(75, window.innerWidth/window.innerHeight, 0.1, 2000);
+    camera.position.z = 800;
+
+    // Galaxy particles
+    const starGeometry = new THREE.BufferGeometry();
+    const starCount = 20000;
+    const positions = [];
+    for(let i=0;i<starCount;i++){
+      const r = 1000 * Math.random();
+      const theta = Math.random() * 2 * Math.PI;
+      const phi = Math.acos(2 * Math.random() - 1);
+      const x = r * Math.sin(phi) * Math.cos(theta);
+      const y = r * Math.sin(phi) * Math.sin(theta);
+      const z = r * Math.cos(phi);
+      positions.push(x,y,z);
+    }
+    starGeometry.setAttribute('position', new THREE.Float32BufferAttribute(positions,3));
+    const starMaterial = new THREE.PointsMaterial({color:0xffffff, size:1});
+    const stars = new THREE.Points(starGeometry, starMaterial);
+    scene.add(stars);
+
+    // Nebula effect (colored particles)
+    const nebulaGeometry = new THREE.BufferGeometry();
+    const nebulaPositions = [];
+    for(let i=0;i<5000;i++){
+      const x = (Math.random()-0.5)*2000;
+      const y = (Math.random()-0.5)*2000;
+      const z = (Math.random()-0.5)*2000;
+      nebulaPositions.push(x,y,z);
+    }
+    nebulaGeometry.setAttribute('position', new THREE.Float32BufferAttribute(nebulaPositions,3));
+    const nebulaMaterial = new THREE.PointsMaterial({color:0x8844ff, size:3, transparent:true, opacity:0.5});
+    const nebula = new THREE.Points(nebulaGeometry, nebulaMaterial);
+    scene.add(nebula);
+
+    // Animate
+    function animate(){
+      requestAnimationFrame(animate);
+      stars.rotation.y += 0.0005;
+      nebula.rotation.y += 0.0003;
+      nebula.rotation.x += 0.0002;
+      renderer.render(scene,camera);
+    }
+    animate();
+
+    window.addEventListener('resize',()=>{
+      renderer.setSize(window.innerWidth,window.innerHeight);
+      camera.aspect = window.innerWidth/window.innerHeight;
+      camera.updateProjectionMatrix();
+    });
+  </script></body>
+</html>
